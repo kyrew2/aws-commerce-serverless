@@ -23,6 +23,8 @@ export function Checkout() {
   const [dados, setDados] = useState(CAMPOS_INICIAIS);
   const [pedidoConfirmado, setPedidoConfirmado] = useState(false);
   const [numeroPedido, setNumeroPedido] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState(null);
 
   const total = cart.reduce((soma, item) => soma + item.preco * item.qtd, 0);
 
@@ -30,20 +32,37 @@ export function Checkout() {
     return (e) => setDados((atual) => ({ ...atual, [campo]: e.target.value }));
   }
 
-  function onConfirmar(e) {
-    e.preventDefault();
-    // Checkout fictício: nenhum dado é enviado a um servidor real.
-    setNumeroPedido(Math.floor(100000 + Math.random() * 900000));
+async function onConfirmar(e) {
+  e.preventDefault();
+  setEnviando(true);
+  setErro(null);
+  try {
+    const res = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cliente: dados,
+        itens: cart.map(({ id, qtd }) => ({ id, qtd })),
+      }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const pedido = await res.json();
+    setNumeroPedido(pedido.orderId);
     setPedidoConfirmado(true);
     clearCart();
+  } catch (err) {
+    console.error(err);
+    setErro('Não foi possível finalizar o pedido. Tente novamente.');
+  } finally {
+    setEnviando(false);
   }
-
-  if (pedidoConfirmado) {
+}
+ if (pedidoConfirmado) {
     return (
       <main className="checkout checkout--success">
         <p className="checkout__success-icon">✓</p>
         <h1>Pedido confirmado</h1>
-        <p className="checkout__order-number">Pedido fictício nº {numeroPedido}</p>
+        <p className="checkout__order-number">Pedido nº {numeroPedido}</p>
         <p className="checkout__note">
           Este é um checkout de demonstração para o desafio.
         </p>
@@ -57,9 +76,7 @@ export function Checkout() {
   if (cart.length === 0) {
     return (
       <main className="checkout">
-        <p className="checkout__empty">
-          Seu carrinho está vazio.
-        </p>
+        <p className="checkout__empty">Seu carrinho está vazio.</p>
         <Link to="/" className="btn btn--outline checkout__back">
           Voltar à loja
         </Link>
@@ -164,8 +181,14 @@ export function Checkout() {
             </label>
           </div>
 
-          <button type="submit" className="btn btn--primary checkout__confirm">
-            Confirmar pedido — {formatarPreco(total)}
+          {erro && <p role="alert">{erro}</p>}
+
+          <button
+          type="submit"
+          className="btn btn--primary checkout__confirm"
+          disabled={enviando}
+          >
+          {enviando ? 'Enviando…' : `Confirmar pedido — ${formatarPreco(total)}`}
           </button>
         </form>
 
