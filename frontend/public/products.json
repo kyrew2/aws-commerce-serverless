@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "artista": "Pantera",
+    "album": "Vulgar Display of Power",
+    "genero": "Metal",
+    "formato": "Vinil",
+    "ano": 1992,
+    "preco": 189.90,
+    "capa": "/covers/VulgarDisplayOfPower.jpg",
+    "descricao": "Considerado um marco do groove metal, traz riffs pesados e uma produção crua que influenciou toda uma geração de bandas do gênero."
+  },
+  {
+    "id": 2,
+    "artista": "AC/DC",
+    "album": "Back in Black",
+    "genero": "Rock",
+    "formato": "Vinil",
+    "ano": 1980,
+    "preco": 169.90,
+    "capa": "/covers/BackInBlack.jpg",
+    "descricao": "Um dos álbuns mais vendidos da história do rock, gravado em homenagem ao vocalista anterior da banda e marcado por riffs simples e diretos."
+  },
+  {
+    "id": 3,
+    "artista": "My Chemical Romance",
+    "album": "The Black Parade",
+    "genero": "Emo",
+    "formato": "CD",
+    "ano": 2006,
+    "preco": 79.90,
+    "capa": "/covers/TheBlackParade.jpg",
+    "descricao": "Álbum conceitual sobre a vida, a morte e o que vem depois, com uma pegada teatral que mistura rock alternativo e elementos de ópera."
+  },
+  {
+    "id": 4,
+    "artista": "Metallica",
+    "album": "Master of Puppets",
+    "genero": "Metal",
+    "formato": "CD",
+    "ano": 1986,
+    "preco": 84.90,
+    "capa": "/covers/MasterOfPuppets.jpg",
+    "descricao": "Álbum que consolidou o thrash metal como gênero de peso, com faixas longas, mudanças de andamento e letras sobre controle e manipulação."
+  },
+  {
+    "id": 5,
+    "artista": "Black Sabbath",
+    "album": "Paranoid",
+    "genero": "Rock",
+    "formato": "Vinil",
+    "ano": 1970,
+    "preco": 199.90,
+    "capa": "/covers/Paranoid.jpg",
+    "descricao": "Um dos discos fundadores do heavy metal, com riffs pesados e um clima sombrio que definiu o som do gênero nas décadas seguintes."
+  },
+  {
+    "id": 6,
+    "artista": "Misfits",
+    "album": "Walk Among Us",
+    "genero": "Punk",
+    "formato": "Vinil",
+    "ano": 1982,
+    "preco": 159.90,
+    "capa": "/covers/WalkAmongUs.jpg",
+    "descricao": "Álbum de estreia que uniu punk rock com temática de terror e ficção científica, tornando-se referência para o horror punk."
+  },
+  {
+    "id": 7,
+    "artista": "Nirvana",
+    "album": "Nevermind",
+    "genero": "Rock",
+    "formato": "CD",
+    "ano": 1991,
+    "preco": 69.90,
+    "capa": "/covers/Nevermind.jpg",
+    "descricao": "Álbum que levou o grunge ao mainstream mundial, marcado por letras introspectivas e uma sonoridade entre o pop e o punk."
+  },
+  {
+    "id": 8,
+    "artista": "Iron Maiden",
+    "album": "The Number of the Beast",
+    "genero": "Metal",
+    "formato": "Vinil",
+    "ano": 1982,
+    "preco": 179.90,
+    "capa": "/covers/TheNumberOfTheBeast.jpg",
+    "descricao": "Disco que consolidou a formação clássica da banda, com faixas que se tornariam hinos do heavy metal britânico."
+  }
+]

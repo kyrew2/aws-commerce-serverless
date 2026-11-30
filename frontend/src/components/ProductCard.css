@@ -1,0 +1,153 @@
+.product-card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-static);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-rust);
+}
+
+.product-card__sleeve {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--color-static);
+  overflow: hidden;
+}
+
+.product-card__sleeve img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* assinatura visual: ruído/interferência analógica ao passar o mouse,
+   como se estivesse sintonizando uma frequência */
+.product-card__static {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(232, 228, 220, 0.08) 0px,
+    rgba(232, 228, 220, 0.08) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+  transition: opacity 0.15s ease;
+}
+
+.product-card:hover .product-card__static {
+  opacity: 1;
+}
+
+.product-card__fav {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(18, 18, 18, 0.6);
+  color: var(--color-bone);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.product-card__fav:hover {
+  transform: scale(1.08);
+}
+
+.product-card__fav.is-active {
+  color: var(--color-rust-bright);
+}
+
+.product-card__info {
+  padding: 0.9rem 1rem 1.1rem;
+}
+
+.product-card__tags {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 2px;
+  border: 1px solid var(--color-fog);
+  color: var(--color-fog);
+}
+
+.tag--genero {
+  border-color: var(--color-rust);
+  color: var(--color-rust-bright);
+}
+
+.product-card__album {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 0.15rem;
+  color: var(--color-bone);
+  line-height: 1.25;
+}
+
+.product-card__artista {
+  font-size: 0.85rem;
+  color: var(--color-fog);
+  margin: 0 0 0.6rem;
+}
+
+.product-card__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.product-card__preco {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--color-bone);
+  margin: 0;
+}
+
+.product-card__add {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: transparent;
+  border: 1px solid var(--color-fog);
+  color: var(--color-fog);
+  border-radius: 2px;
+  padding: 0.3rem 0.55rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.product-card__add:hover {
+  border-color: var(--color-rust);
+  color: var(--color-rust-bright);
+}
+
+.product-card__link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
