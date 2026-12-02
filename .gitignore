@@ -1,1 +1,25 @@
-node_modules
+# Dependências
+node_modules/
+
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+.aws/
+
+# Arquivos gerados
+dist/
+coverage/
+cdk.out/
+.cdk.staging/
+.serverless/
+.aws-sam/
+
+# Logs
+*.log
+
+# Chaves privadas
+*.pem
+*.key
+*.p12
+*.pfx
