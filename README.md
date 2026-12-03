@@ -1,8 +1,8 @@
-# Silent Musics — Commerce Serverless na AWS
+# Silent Musics: Commerce Serverless na AWS
 
 Loja headless de discos (vinil e CD: metal, rock, punk e emo) publicada na AWS com
 **arquitetura serverless**, **back-end orientado a eventos** e **infraestrutura definida
-como código (AWS CDK)**. Projeto do **Desafio 1** do Bootcamp.
+como código (AWS CDK)**.
 
 | | |
 |---|---|
@@ -29,8 +29,7 @@ como código (AWS CDK)**. Projeto do **Desafio 1** do Bootcamp.
 14. [Como testar](#como-testar)
 15. [Execução local do front-end](#execução-local-do-front-end)
 16. [Remover os recursos](#remover-os-recursos)
-17. [Problemas encontrados e soluções](#problemas-encontrados-e-soluções)
-18. [Limitações e próximos passos](#limitações-e-próximos-passos)
+17. [Limitações e próximos passos](#limitações-e-próximos-passos)
 
 ---
 
