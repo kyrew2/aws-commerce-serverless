@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import './Checkout.css';
@@ -23,10 +23,30 @@ export function Checkout() {
   const [dados, setDados] = useState(CAMPOS_INICIAIS);
   const [pedidoConfirmado, setPedidoConfirmado] = useState(false);
   const [numeroPedido, setNumeroPedido] = useState(null);
+    const [statusPedido, setStatusPedido] = useState('PENDING');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState(null);
 
   const total = cart.reduce((soma, item) => soma + item.preco * item.qtd, 0);
+
+  useEffect(() => {
+    if (!numeroPedido || statusPedido === 'CONFIRMED') return;
+    let tentativas = 0;
+    const timer = setInterval(async () => {
+      tentativas += 1;
+      try {
+        const res = await fetch(`/api/orders/${numeroPedido}`);
+        if (res.ok) {
+          const { status } = await res.json();
+          if (status === 'CONFIRMED') setStatusPedido('CONFIRMED');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      if (tentativas >= 10) clearInterval(timer);
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [numeroPedido, statusPedido]);
 
   function onCampoChange(campo) {
     return (e) => setDados((atual) => ({ ...atual, [campo]: e.target.value }));
@@ -61,10 +81,10 @@ async function onConfirmar(e) {
     return (
       <main className="checkout checkout--success">
         <p className="checkout__success-icon">✓</p>
-        <h1>Pedido confirmado</h1>
+        <h1>{statusPedido === 'CONFIRMED' ? 'Pedido confirmado' : 'Pedido recebido'}</h1>
         <p className="checkout__order-number">Pedido nº {numeroPedido}</p>
         <p className="checkout__note">
-          Este é um checkout de demonstração para o desafio.
+          Status: {statusPedido === 'CONFIRMED' ? 'confirmado' : 'processando…'}
         </p>
         <Link to="/" className="btn btn--outline checkout__back">
           Voltar à loja
