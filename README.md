@@ -11,28 +11,6 @@ como código (AWS CDK)**.
 | **Região AWS** | us-east-1 (N. Virginia) |
 | **Custo estimado** | menos de US$ 1 por mês em uso de demonstração (detalhes na seção [Custos](#custos)) |
 
-## Sumário
-
-1. [Visão geral](#visão-geral)
-2. [Arquitetura](#arquitetura)
-3. [O que foi feito](#o-que-foi-feito)
-4. [Tecnologias e serviços utilizados](#tecnologias-e-serviços-utilizados)
-5. [Fluxo de um pedido](#fluxo-de-um-pedido)
-6. [API](#api)
-7. [Modelo de dados e eventos](#modelo-de-dados-e-eventos)
-8. [Decisões de arquitetura](#decisões-de-arquitetura)
-9. [Segurança](#segurança)
-10. [Observabilidade e alertas](#observabilidade-e-alertas)
-11. [Custos](#custos)
-12. [Estrutura do projeto](#estrutura-do-projeto)
-13. [Como implantar](#como-implantar)
-14. [Como testar](#como-testar)
-15. [Execução local do front-end](#execução-local-do-front-end)
-16. [Remover os recursos](#remover-os-recursos)
-17. [Limitações e próximos passos](#limitações-e-próximos-passos)
-
----
-
 ## Visão geral
 
 A loja é uma aplicação **headless**: o front-end (React) é totalmente separado do back-end, e os dois
