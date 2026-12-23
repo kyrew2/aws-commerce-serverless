@@ -62,8 +62,11 @@ describe('InfraStack', () => {
   });
 
   test('404 da API não vira index.html', () => {
+    template.resourceCountIs('AWS::CloudFront::Function', 0); // bloqueado na conta do bootcamp
     template.hasResourceProperties('AWS::CloudFront::Distribution', {
-      DistributionConfig: Match.objectLike({ CustomErrorResponses: Match.absent() }),
+      DistributionConfig: Match.objectLike({
+        CustomErrorResponses: [Match.objectLike({ ErrorCode: 403 })],
+      }),
     });
   });
 

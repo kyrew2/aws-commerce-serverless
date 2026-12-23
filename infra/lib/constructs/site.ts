@@ -35,15 +35,6 @@ export class Site extends Construct {
       enableAcceptEncodingBrotli: true,
     });
 
-    // Rotas do React (/produto/1, /checkout) devolvem o index.html. É uma função no comportamento
-    // do site, e não errorResponses, para não transformar os 404 da API em HTML com status 200.
-    const spaRewrite = new cloudfront.Function(this, 'SpaRewrite', {
-      runtime: cloudfront.FunctionRuntime.JS_2_0,
-      code: cloudfront.FunctionCode.fromInline(
-        "function handler(event) { var r = event.request; if (r.uri.indexOf('.') === -1) r.uri = '/index.html'; return r; }",
-      ),
-    });
-
     const apiOrigin = new origins.HttpOrigin(cdk.Fn.select(2, cdk.Fn.split('/', props.api.apiEndpoint)));
     const catalogBehavior: cloudfront.BehaviorOptions = {
       origin: apiOrigin,
@@ -61,9 +52,6 @@ export class Site extends Construct {
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         compress: true,
         responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-        functionAssociations: [
-          { function: spaRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
-        ],
       },
       additionalBehaviors: {
         // A ordem importa: os padrões do catálogo vêm antes do /api/* (sem cache).
@@ -77,6 +65,10 @@ export class Site extends Construct {
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
         },
       },
+      // Rotas do React (/produto/1, /checkout): o S3 privado responde 403 para um caminho que não
+      // é arquivo, e o CloudFront devolve o index.html. Só o 403 é tratado, porque a regra vale
+      // para a distribuição inteira: assim os 404 da API chegam ao cliente como 404.
+      errorResponses: [{ httpStatus: 403, responseHttpStatus: 200, responsePagePath: '/index.html' }],
     });
 
     new s3deploy.BucketDeployment(this, 'DeploySite', {
