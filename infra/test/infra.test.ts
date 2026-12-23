@@ -37,9 +37,34 @@ describe('InfraStack', () => {
     });
   });
 
-  test('API tem POST e GET de pedidos', () => {
+  test('API tem rotas de catálogo, carrinho e pedidos', () => {
+    for (const RouteKey of [
+      'GET /api/products', 'GET /api/products/{productId}',
+      'GET /api/cart/{cartId}', 'PUT /api/cart/{cartId}',
+    ]) {
+      template.hasResourceProperties('AWS::ApiGatewayV2::Route', { RouteKey });
+    }
     template.hasResourceProperties('AWS::ApiGatewayV2::Route', { RouteKey: 'POST /api/orders' });
     template.hasResourceProperties('AWS::ApiGatewayV2::Route', { RouteKey: 'GET /api/orders/{orderId}' });
+  });
+
+  test('tabelas de pedidos, produtos e carrinhos', () => {
+    template.resourceCountIs('AWS::DynamoDB::Table', 3);
+  });
+
+  test('evento é publicado a partir do stream, com retentativa e DLQ', () => {
+    template.hasResourceProperties('AWS::Lambda::EventSourceMapping', {
+      StartingPosition: 'TRIM_HORIZON',
+      MaximumRetryAttempts: 10,
+      FunctionResponseTypes: ['ReportBatchItemFailures'],
+      DestinationConfig: { OnFailure: { Destination: Match.anyValue() } },
+    });
+  });
+
+  test('404 da API não vira index.html', () => {
+    template.hasResourceProperties('AWS::CloudFront::Distribution', {
+      DistributionConfig: Match.objectLike({ CustomErrorResponses: Match.absent() }),
+    });
   });
 
   test('API tem throttling', () => {

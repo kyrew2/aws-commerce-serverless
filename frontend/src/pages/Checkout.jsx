@@ -19,7 +19,7 @@ const CAMPOS_INICIAIS = {
 };
 
 export function Checkout() {
-  const { cart, clearCart } = useStore();
+  const { cart, cartStatus, clearCart } = useStore();
   const [dados, setDados] = useState(CAMPOS_INICIAIS);
   const [pedidoConfirmado, setPedidoConfirmado] = useState(false);
   const [numeroPedido, setNumeroPedido] = useState(null);
@@ -89,6 +89,14 @@ async function onConfirmar(e) {
         <Link to="/" className="btn btn--outline checkout__back">
           Voltar à loja
         </Link>
+      </main>
+    );
+  }
+
+  if (cartStatus === 'loading') {
+    return (
+      <main className="checkout">
+        <p className="checkout__empty">Carregando carrinho...</p>
       </main>
     );
   }

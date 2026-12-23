@@ -7,7 +7,7 @@ export function useProducts() {
   useEffect(() => {
     let cancelled = false;
 
-    fetch('/products.json')
+    fetch('/api/products')
       .then((res) => {
         if (!res.ok) throw new Error(`Falha ao carregar catálogo: ${res.status}`);
         return res.json();

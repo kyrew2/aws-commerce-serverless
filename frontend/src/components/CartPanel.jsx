@@ -6,12 +6,18 @@ function formatarPreco(valor) {
 }
 
 export function CartPanel({ onFinalizarCompra }) {
-  const { cart, removeFromCart, updateQtd } = useStore();
+  const { cart, cartStatus, cartErro, removeFromCart, updateQtd } = useStore();
 
   const total = cart.reduce((soma, item) => soma + item.preco * item.qtd, 0);
 
+  if (cartStatus === 'loading') {
+    return <p className="cart-panel__vazio">Carregando carrinho...</p>;
+  }
+
   if (cart.length === 0) {
-    return <p className="cart-panel__vazio">Seu carrinho está vazio, adicione um produto.</p>;
+    return (
+      <p className="cart-panel__vazio">{cartErro ?? 'Seu carrinho está vazio, adicione um produto.'}</p>
+    );
   }
 
   return (
@@ -41,6 +47,8 @@ export function CartPanel({ onFinalizarCompra }) {
           </li>
         ))}
       </ul>
+
+      {cartErro && <p role="alert">{cartErro}</p>}
 
       <div className="cart-panel__total">
         <span>Total</span>

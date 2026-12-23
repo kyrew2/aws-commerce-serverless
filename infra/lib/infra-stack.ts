@@ -2,7 +2,8 @@ import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { Alerts } from './constructs/alerts';
 import { OrdersPipeline } from './constructs/orders-pipeline';
-import { OrdersApi } from './constructs/orders-api';
+import { StoreApi } from './constructs/store-api';
+import { StoreData } from './constructs/store-data';
 import { Site } from './constructs/site';
 
 export class InfraStack extends cdk.Stack {
@@ -16,8 +17,13 @@ export class InfraStack extends cdk.Stack {
     });
 
     const pipeline = new OrdersPipeline(this, 'Pipeline', { alertsTopic: alerts.topic });
-    const ordersApi = new OrdersApi(this, 'Api', { table: pipeline.table, bus: pipeline.bus });
-    const site = new Site(this, 'Site', { api: ordersApi.api });
+    const data = new StoreData(this, 'Data');
+    const storeApi = new StoreApi(this, 'Api', {
+      orders: pipeline.table,
+      products: data.products,
+      carts: data.carts,
+    });
+    const site = new Site(this, 'Site', { api: storeApi.api });
 
     new cdk.CfnOutput(this, 'SiteUrl', { value: `https://${site.distribution.distributionDomainName}` });
     new cdk.CfnOutput(this, 'OrdersTableName', { value: pipeline.table.tableName });

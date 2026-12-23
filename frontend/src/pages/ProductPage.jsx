@@ -1,23 +1,23 @@
 import { useParams, Link } from 'react-router-dom';
-import { useProducts } from '../hooks/useProducts';
+import { useProduct } from '../hooks/useProduct';
 import { useStore } from '../context/StoreContext';
 import './ProductPage.css';
 
 export function ProductPage() {
   const { id } = useParams();
-  const { products, status } = useProducts();
+  const { produto, status } = useProduct(id);
   const { addToCart, toggleWishlist, isWishlisted } = useStore();
 
   if (status === 'loading') {
     return <p className="product-page__status">Carregando...</p>;
   }
 
-  const produto = products.find((p) => p.id === Number(id));
-
   if (!produto) {
     return (
       <main className="product-page">
-        <p className="product-page__status">Disco não encontrado.</p>
+        <p className="product-page__status">
+          {status === 'error' ? 'Não deu pra carregar o disco agora. Recarregue a página.' : 'Disco não encontrado.'}
+        </p>
         <Link to="/" className="btn btn--outline">Voltar à vitrine</Link>
       </main>
     );

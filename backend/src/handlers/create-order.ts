@@ -1,23 +1,32 @@
 import { PutCommand } from '@aws-sdk/lib-dynamodb';
-import { PutEventsCommand } from '@aws-sdk/client-eventbridge';
+import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { randomUUID } from 'node:crypto';
-import { ddb, eventBridge } from '../shared/clients';
-import { resp } from '../shared/http';
+import { ddb } from '../shared/clients';
+import { parseBody, resp } from '../shared/http';
+import { findProducts } from '../shared/products';
 import { validateOrder } from '../shared/validation';
-import { ORDER_CREATED, ORDER_EVENT_SOURCE } from '../shared/events';
 
-// SÍNCRONO: o cliente precisa do orderId na hora. A confirmação é assíncrona (process-order).
-export const handler = async (event: any) => {
-  let body: unknown;
-  try {
-    body = JSON.parse(event.body ?? '{}');
-  } catch {
-    return resp(400, { message: 'JSON inválido' });
-  }
+// SÍNCRONO: o cliente precisa do orderId na hora. A confirmação é assíncrona.
+// Esta Lambda faz UMA única escrita: o evento OrderCreated é publicado pela publish-order,
+// a partir do stream da tabela. Assim não existe "pedido gravado, mas evento perdido".
+export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyStructuredResultV2> => {
+  const body = parseBody(event.body);
+  if (body === undefined) return resp(400, { message: 'JSON inválido' });
 
   const result = validateOrder(body);
   if (!result.ok) return resp(400, { message: result.message });
-  const { cliente, linhas, total } = result.order;
+  const { cliente, itens } = result.value;
+
+  const products = await findProducts(itens.map((i) => i.id));
+  let total = 0;
+  const linhas: { id: number; album: string; qtd: number; preco: number }[] = [];
+  for (const { id, qtd } of itens) {
+    const produto = products.get(id);
+    if (!produto) return resp(400, { message: `Item inválido: ${id}` });
+    linhas.push({ id, album: produto.album, qtd, preco: produto.preco });
+    total += produto.preco * qtd;
+  }
+  total = Math.round(total * 100) / 100;
 
   const orderId = randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase();
   const now = new Date();
@@ -35,16 +44,6 @@ export const handler = async (event: any) => {
     },
     ConditionExpression: 'attribute_not_exists(orderId)',
   }));
-
-  const out = await eventBridge.send(new PutEventsCommand({
-    Entries: [{
-      EventBusName: process.env.BUS_NAME,
-      Source: ORDER_EVENT_SOURCE,
-      DetailType: ORDER_CREATED,
-      Detail: JSON.stringify({ orderId, total }),
-    }],
-  }));
-  if (out.FailedEntryCount) throw new Error('Falha ao publicar evento');
 
   return resp(201, { orderId, status: 'PENDING', total });
 };

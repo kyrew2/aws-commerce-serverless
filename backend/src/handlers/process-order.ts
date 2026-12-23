@@ -1,12 +1,13 @@
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
+import type { SQSBatchResponse, SQSEvent } from 'aws-lambda';
 import { ddb } from '../shared/clients';
 
 // ASSÍNCRONO: consome OrderCreated via SQS.
 // - Idempotente: reentrega da mesma mensagem não reprocessa um pedido já confirmado.
 // - Falhas parciais: só as mensagens com erro voltam para a fila (e depois DLQ).
-export const handler = async (event: any) => {
-  const batchItemFailures: { itemIdentifier: string }[] = [];
+export const handler = async (event: SQSEvent): Promise<SQSBatchResponse> => {
+  const batchItemFailures: SQSBatchResponse['batchItemFailures'] = [];
 
   for (const record of event.Records) {
     try {

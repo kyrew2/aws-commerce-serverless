@@ -1,22 +1,48 @@
-import { catalog } from './catalog';
+import { isProductId } from './products';
 
-export interface OrderLine { id: number; album: string; qtd: number; preco: number }
+export const MAX_ITENS = 50;
+export const MAX_QTD = 99;
+
+export interface Item { id: number; qtd: number }
 export interface ValidOrder {
   cliente: Record<string, string>;
-  linhas: OrderLine[];
-  total: number;
+  itens: Item[];
 }
+
+type Result<T> = { ok: true; value: T } | { ok: false; message: string };
 
 const CAMPOS_CLIENTE = ['nome', 'cep', 'endereco', 'numero', 'complemento', 'bairro', 'cidade', 'estado'] as const;
 
-export function validateOrder(body: any): { ok: true; order: ValidOrder } | { ok: false; message: string } {
-  const { cliente, itens } = body ?? {};
-  if (typeof cliente?.nome !== 'string' || !cliente.nome.trim()) return { ok: false, message: 'Nome obrigatório' };
-  const cep = String(cliente?.cep ?? '').replace(/\D/g, '');
-  if (cep.length !== 8) return { ok: false, message: 'CEP inválido' };
-  if (!Array.isArray(itens) || itens.length === 0 || itens.length > 50) {
-    return { ok: false, message: 'Itens inválidos' };
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Valida o formato da lista de itens (a existência no catálogo é checada à parte). */
+export function validateItems(itens: unknown): Result<Item[]> {
+  if (!Array.isArray(itens) || itens.length > MAX_ITENS) return { ok: false, message: 'Itens inválidos' };
+
+  const value: Item[] = [];
+  for (const item of itens) {
+    const id = Number(isRecord(item) ? item.id : undefined);
+    const qtd = Number(isRecord(item) ? item.qtd : undefined);
+    if (!isProductId(id) || !Number.isInteger(qtd) || qtd < 1 || qtd > MAX_QTD) {
+      return { ok: false, message: `Item inválido: ${id}` };
+    }
+    value.push({ id, qtd });
   }
+  return { ok: true, value };
+}
+
+export function validateOrder(body: unknown): Result<ValidOrder> {
+  const { cliente, itens } = isRecord(body) ? body : {};
+  if (!isRecord(cliente) || typeof cliente.nome !== 'string' || !cliente.nome.trim()) {
+    return { ok: false, message: 'Nome obrigatório' };
+  }
+  const cep = String(cliente.cep ?? '').replace(/\D/g, '');
+  if (cep.length !== 8) return { ok: false, message: 'CEP inválido' };
+
+  const items = validateItems(itens);
+  if (!items.ok) return items;
+  if (items.value.length === 0) return { ok: false, message: 'Itens inválidos' };
 
   const clienteLimpo: Record<string, string> = {};
   for (const campo of CAMPOS_CLIENTE) {
@@ -24,16 +50,5 @@ export function validateOrder(body: any): { ok: true; order: ValidOrder } | { ok
   }
   clienteLimpo.cep = cep;
 
-  let total = 0;
-  const linhas: OrderLine[] = [];
-  for (const item of itens) {
-    const produto = catalog.get(Number(item?.id));
-    const qtd = Number(item?.qtd);
-    if (!produto || !Number.isInteger(qtd) || qtd < 1 || qtd > 99) {
-      return { ok: false, message: `Item inválido: ${item?.id}` };
-    }
-    linhas.push({ id: produto.id, album: produto.album, qtd, preco: produto.preco });
-    total += produto.preco * qtd;
-  }
-  return { ok: true, order: { cliente: clienteLimpo, linhas, total: Math.round(total * 100) / 100 } };
+  return { ok: true, value: { cliente: clienteLimpo, itens: items.value } };
 }

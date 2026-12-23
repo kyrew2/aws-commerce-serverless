@@ -35,6 +35,23 @@ export class Site extends Construct {
       enableAcceptEncodingBrotli: true,
     });
 
+    // Rotas do React (/produto/1, /checkout) devolvem o index.html. É uma função no comportamento
+    // do site, e não errorResponses, para não transformar os 404 da API em HTML com status 200.
+    const spaRewrite = new cloudfront.Function(this, 'SpaRewrite', {
+      runtime: cloudfront.FunctionRuntime.JS_2_0,
+      code: cloudfront.FunctionCode.fromInline(
+        "function handler(event) { var r = event.request; if (r.uri.indexOf('.') === -1) r.uri = '/index.html'; return r; }",
+      ),
+    });
+
+    const apiOrigin = new origins.HttpOrigin(cdk.Fn.select(2, cdk.Fn.split('/', props.api.apiEndpoint)));
+    const catalogBehavior: cloudfront.BehaviorOptions = {
+      origin: apiOrigin,
+      cachePolicy: catalogCache,
+      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+      compress: true,
+    };
+
     this.distribution = new cloudfront.Distribution(this, 'Distribution', {
       defaultRootObject: 'index.html',
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
@@ -44,27 +61,22 @@ export class Site extends Construct {
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         compress: true,
         responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+        functionAssociations: [
+          { function: spaRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
+        ],
       },
       additionalBehaviors: {
-        '/products.json': {
-          origin: s3Origin,
-          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-          cachePolicy: catalogCache,
-          compress: true,
-        },
+        // A ordem importa: os padrões do catálogo vêm antes do /api/* (sem cache).
+        '/api/products': catalogBehavior,
+        '/api/products/*': catalogBehavior,
         '/api/*': {
-          origin: new origins.HttpOrigin(cdk.Fn.select(2, cdk.Fn.split('/', props.api.apiEndpoint))),
+          origin: apiOrigin,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED, // dados de pedido nunca em cache
+          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED, // carrinho e pedidos nunca em cache
           originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
         },
       },
-      errorResponses: [403, 404].map((httpStatus) => ({
-        httpStatus,
-        responseHttpStatus: 200,
-        responsePagePath: '/index.html',
-      })),
     });
 
     new s3deploy.BucketDeployment(this, 'DeploySite', {

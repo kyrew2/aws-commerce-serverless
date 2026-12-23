@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { createCartStore, getCartId } from '../api/cartStore';
 
 const StoreContext = createContext(null);
 
@@ -12,41 +13,20 @@ function readStorage(key) {
 }
 
 export function StoreProvider({ children }) {
-  const [cart, setCart] = useState(() => readStorage('silent-musics:cart'));
+  const [cartStore] = useState(() => createCartStore({ cartId: getCartId() }));
+  const { itens: cart, status: cartStatus, erro: cartErro } = useSyncExternalStore(
+    cartStore.subscribe,
+    cartStore.getState,
+  );
   const [wishlist, setWishlist] = useState(() => readStorage('silent-musics:wishlist'));
 
   useEffect(() => {
-    localStorage.setItem('silent-musics:cart', JSON.stringify(cart));
-  }, [cart]);
+    cartStore.load();
+  }, [cartStore]);
 
   useEffect(() => {
     localStorage.setItem('silent-musics:wishlist', JSON.stringify(wishlist));
   }, [wishlist]);
-
-  function addToCart(produto) {
-    setCart((prev) => {
-      const existe = prev.find((item) => item.id === produto.id);
-      if (existe) {
-        return prev.map((item) =>
-          item.id === produto.id ? { ...item, qtd: item.qtd + 1 } : item
-        );
-      }
-      return [...prev, { ...produto, qtd: 1 }];
-    });
-  }
-
-  function removeFromCart(id) {
-    setCart((prev) => prev.filter((item) => item.id !== id));
-  }
-
-  function updateQtd(id, qtd) {
-    if (qtd < 1) return removeFromCart(id);
-    setCart((prev) => prev.map((item) => (item.id === id ? { ...item, qtd } : item)));
-  }
-
-  function clearCart() {
-    setCart([]);
-  }
 
   function toggleWishlist(produto) {
     setWishlist((prev) => {
@@ -62,10 +42,12 @@ export function StoreProvider({ children }) {
 
   const value = {
     cart,
-    addToCart,
-    removeFromCart,
-    updateQtd,
-    clearCart,
+    cartStatus,
+    cartErro,
+    addToCart: cartStore.add,
+    removeFromCart: cartStore.remove,
+    updateQtd: cartStore.setQtd,
+    clearCart: cartStore.clear,
     wishlist,
     toggleWishlist,
     isWishlisted,
